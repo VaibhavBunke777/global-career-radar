@@ -1,0 +1,22 @@
+.env
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.pid
+data/
+backups/
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+
+.pytest_cache/
+backend/.pytest_cache/
+Global Career Radar.app/
+.env.*
+!.env.example

@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: career_radar
+      POSTGRES_USER: radar
+      POSTGRES_PASSWORD: radar_local_password
+    volumes:
+      - radar_pgdata:/var/lib/postgresql/data
+
+  career-radar:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://radar:radar_local_password@postgres:5432/career_radar
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+
+volumes:
+  radar_pgdata:
