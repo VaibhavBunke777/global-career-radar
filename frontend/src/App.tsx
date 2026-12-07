@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Clock, Menu, Radar, RefreshCw, Sparkles } from 'lucide-react';
-import { apiFetch, formatIstDateTime } from './api';
+import { IS_DEMO_MODE, apiFetch, formatIstDateTime } from './api';
 import { AnalyticsView } from './components/AnalyticsView';
 import { ApplicationTrackerView } from './components/ApplicationTrackerView';
 import { AtsResumeStudioView } from './components/AtsResumeStudioView';
@@ -21,7 +21,7 @@ export function App() {
   const [user, setUser] = useState<User | null>({
     id: 1,
     username: 'vaibhav',
-    email: '23b4224@iitb.ac.in',
+    email: 'vaibhavbunke@iitb.ac.in',
     full_name: 'Vaibhav Bunke',
     auth_required: false,
   });
@@ -145,7 +145,9 @@ export function App() {
         setAuthRequired(Boolean(u.auth_required));
         refreshPulse();
         // Automatically fetch fresh postings on page load / Cmd+R (respects 2-min cooldown)
-        triggerLiveRefresh('latest', false);
+        if (!IS_DEMO_MODE) {
+          triggerLiveRefresh('latest', false);
+        }
       })
       .catch(() => {
         setAuthRequired(true);
@@ -156,7 +158,7 @@ export function App() {
 
   // Real-time Server-Sent Events for live alerts + live refresh progress
   useEffect(() => {
-    if (!user) return;
+    if (!user || IS_DEMO_MODE) return;
     const es = new EventSource('/api/system/events', { withCredentials: true });
     es.onmessage = (ev) => {
       try {
@@ -468,6 +470,11 @@ export function App() {
             <div className="lg:hidden flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase text-white">
               <Radar className="w-4 h-4 text-blue-400" /> Career Radar
             </div>
+            {IS_DEMO_MODE && (
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-[10px] font-mono uppercase tracking-wider shrink-0">
+                Live Demo
+              </span>
+            )}
             <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 min-w-0">
               <span
                 className={`w-2 h-2 rounded-full shrink-0 ${

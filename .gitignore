@@ -20,3 +20,5 @@ backend/.pytest_cache/
 Global Career Radar.app/
 .env.*
 !.env.example
+.vercel
+frontend/.vercel

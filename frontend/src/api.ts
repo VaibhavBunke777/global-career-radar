@@ -1,6 +1,13 @@
+import { handleDemoApiFetch } from './demoApi';
+
+export const IS_DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
+
 const API_BASE = '';
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (IS_DEMO_MODE) {
+    return handleDemoApiFetch<T>(path, options);
+  }
   const isFormData = options.body instanceof FormData;
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),

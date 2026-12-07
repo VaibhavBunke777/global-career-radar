@@ -60,7 +60,7 @@ export const AtsResumeStudioView: React.FC<Props> = ({
   const [customJd, setCustomJd] = useState(initialJd || '');
   const [maxIterations, setMaxIterations] = useState(5);
 
-  const [email, setEmail] = useState('23b4224@iitb.ac.in');
+  const [email, setEmail] = useState('vaibhavbunke@iitb.ac.in');
   const [location, setLocation] = useState('Mumbai, India');
   const [phone, setPhone] = useState('');
   const [github, setGithub] = useState('https://github.com/VaibhavBunke777');
@@ -353,7 +353,7 @@ export const AtsResumeStudioView: React.FC<Props> = ({
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email (e.g. 23b4224@iitb.ac.in)"
+                placeholder="Email (e.g. vaibhavbunke@iitb.ac.in)"
                 className="bg-[#11141C] border border-[#1E2534] rounded px-2.5 py-1.5 text-xs text-white"
               />
               <input
