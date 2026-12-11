@@ -9,7 +9,7 @@ __pycache__/
 *.db-wal
 *.log
 *.pid
-data/
+/data/
 backups/
 frontend/node_modules/
 frontend/dist/
