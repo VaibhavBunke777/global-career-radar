@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 from functools import lru_cache
+from typing import Any
+from pydantic import model_validator
+from pydantic_core import PydanticUndefined
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,6 +18,20 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @model_validator(mode="before")
+    @classmethod
+    def _ignore_empty_env_defaults(cls, data: Any) -> Any:
+        """Drop empty-string env vars so unset CI secrets fall back to field defaults."""
+        if not isinstance(data, dict):
+            return data
+        cleaned = dict(data)
+        for key, val in data.items():
+            if isinstance(val, str) and not val.strip():
+                field = cls.model_fields.get(key) or cls.model_fields.get(key.lower())
+                if field and field.default is not PydanticUndefined and field.default not in (None, ""):
+                    cleaned.pop(key, None)
+        return cleaned
 
     app_name: str = "Global Career Radar"
     app_version: str = "1.0.0"

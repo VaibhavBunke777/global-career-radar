@@ -396,7 +396,12 @@ def scan_company(
         elapsed_ms = prefetched_elapsed_ms if prefetched_elapsed_ms is not None else 0
     else:
         ats_cfg = json.loads(company.ats_config_json or "{}")
-        result = connector.fetch_jobs(company.name, ats_cfg, company.career_page_url)
+        try:
+            result = connector.fetch_jobs(company.name, ats_cfg, company.career_page_url)
+        except Exception as exc:
+            from ..connectors.base import ConnectorResult
+            logger.exception("Unhandled connector failure for %s (%s): %s", company.name, company.ats_type, exc)
+            result = ConnectorResult(status="error", error_message=str(exc)[:240])
         elapsed_ms = int((time.monotonic() - t0) * 1000)
 
     company.last_scan_at = utcnow()

@@ -14,6 +14,7 @@ from sqlalchemy.pool import StaticPool
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
 
+from app.config import Settings
 from app.connectors.base import ConnectorResult, RawJobPosting
 from app.connectors.greenhouse import GreenhouseConnector
 from app.data.vaibhav_profile import DEFAULT_CANDIDATE_PROFILE
@@ -1209,3 +1210,17 @@ def test_new_dubai_connectors_parsing():
         assert len(res.jobs) == 1
         assert res.jobs[0].company_name_override == "Emirates Group"
         assert res.jobs[0].official_apply_url == "https://devglobaljobs.com/jobs/9991"
+
+
+def test_settings_ignores_empty_env_vars(monkeypatch):
+    monkeypatch.setenv("SMTP_PORT", "")
+    monkeypatch.setenv("SMTP_HOST", "")
+    monkeypatch.setenv("EMAIL_TO", "")
+    monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "")
+    cfg = Settings(_env_file=None)
+    assert cfg.smtp_port == 465
+    assert cfg.smtp_host == "smtp.gmail.com"
+    assert cfg.email_to == "23b4224@iitb.ac.in"
+    assert cfg.database_url == ""
+    assert cfg.telegram_bot_token == ""
