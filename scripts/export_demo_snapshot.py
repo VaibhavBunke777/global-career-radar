@@ -38,6 +38,10 @@ def sanitize_text(val: str | None) -> str:
     s = s.replace("8433600279", "")
     s = s.replace("1580/1600", "1580/1900")
     s = s.replace("github.com/vaibhavbunke", "github.com/VaibhavBunke777")
+    s = re.sub(r"[ȰЛćçȧ]", "", s)
+    s = re.sub(r"(?<=\s)\]\s+(?=linkedin\.com)", "", s)
+    s = re.sub(r"(?<=\s)a\s+(?=github\.com)", "", s)
+    s = re.sub(r"[ \t]{2,}", " ", s)
     return s
 
 
@@ -159,8 +163,10 @@ def build_snapshot() -> Dict[str, Any]:
 
     # Sanitized public candidate profile
     prof = client.get("/api/profile").json()
-    prof["uploaded_resume_filename"] = "Vaibhav_Bunke_Universal_ATS_Resume.pdf"
+    prof["uploaded_resume_filename"] = "VaibhavBunke_AppingResumeIITB.pdf"
     prof["uploaded_resume_preview"] = ""
+    if isinstance(prof.get("resume_tracks"), dict):
+        prof["resume_tracks"] = {k: sanitize_text(v) for k, v in prof["resume_tracks"].items()}
 
     # Illustrative Kanban application tracker items referencing top exported jobs (zero PII)
     sample_stages = ["shortlisted", "interview", "online_assessment", "applied", "saved"]
@@ -175,7 +181,7 @@ def build_snapshot() -> Dict[str, Any]:
                 "application_url": j["official_apply_url"],
                 "status": sample_stages[idx % len(sample_stages)],
                 "applied_at": j.get("first_seen_at"),
-                "resume_version": "Universal ATS Resume",
+                "resume_version": "VaibhavBunke_AppingResumeIITB.pdf",
                 "referral_contact": "",
                 "recruiter_contact": "",
                 "assessment_deadline": None,
@@ -204,45 +210,13 @@ def build_snapshot() -> Dict[str, Any]:
         "telegram_chat_id_override": "",
     }
 
-    resumes = [
-        {
-            "id": 1,
-            "name": "Universal ATS Resume (Product / Strategy / Quant)",
-            "track": "General",
-            "filename": "Vaibhav_Bunke_Universal_ATS_Resume.tex",
-            "file_size_bytes": 11412,
-            "is_active": True,
-            "skills": prof.get("skills", [])[:28],
-            "text_preview": (
-                "Vaibhav Bunke | IIT Bombay B.Tech '27 (CPI 8.51, AI & Data Science Minor, CFA Level I Candidate) | "
-                "Futures First Market Analyst Intern | JSW Greentech Corporate Finance Intern | "
-                "CFA Exam Simulator, HealthForge Tracker, Protein Finder, Global Career Radar"
-            ),
-            "characters_count": 5120,
-            "matched_jobs_count": overview.get("high_relevance_jobs", 240),
-            "has_file": False,
-            "uploaded_at": "2026-12-06T12:00:00Z",
-            "updated_at": "2026-12-07T11:00:00Z",
-        },
-        {
-            "id": 2,
-            "name": "IITB Format ATS Resume (Finance & Analytics)",
-            "track": "Finance",
-            "filename": "Vaibhav_Bunke_IITB_ATS_Resume.tex",
-            "file_size_bytes": 12023,
-            "is_active": True,
-            "skills": prof.get("skills", [])[:24],
-            "text_preview": (
-                "Vaibhav Bunke | IIT Bombay B.Tech '27 (CPI 8.51, 10.0 SPI, CFA Level I Candidate 1580/1900) | "
-                "Investment Banking SoS, Portfolio Management Competition, 3-Statement Modeling, DCF, LBO, Bloomberg Terminal"
-            ),
-            "characters_count": 5640,
-            "matched_jobs_count": overview.get("excellent_match_jobs", 180),
-            "has_file": False,
-            "uploaded_at": "2026-12-06T14:30:00Z",
-            "updated_at": "2026-12-07T11:00:00Z",
-        },
-    ]
+    resumes_raw = client.get("/api/resumes").json().get("items", [])
+    resumes: List[Dict[str, Any]] = []
+    for r in resumes_raw:
+        rr = dict(r)
+        rr["text_preview"] = sanitize_text(rr.get("text_preview"))
+        rr["has_file"] = False
+        resumes.append(rr)
 
     snapshot = {
         "meta": {
